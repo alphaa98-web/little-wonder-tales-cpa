@@ -1,0 +1,40 @@
+
+name: Little Wonder Tales Factory
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  create-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+
+      - name: Generate cartoon video
+        run: python make_video.py
+
+      - name: Save video
+        uses: actions/upload-artifact@v4
+        with:
+          name: Little-Wonder-Tales-Video
+          path: output/Little-Wonder-Tales.mp4
+          retention-days: 7
